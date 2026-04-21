@@ -1,0 +1,51 @@
+import { CheckCircle2 } from 'lucide-react';
+
+interface SuccessTransitionProps {
+  onReturnToPatients: () => void;
+}
+
+export function SuccessTransition({ onReturnToPatients }: SuccessTransitionProps) {
+  return (
+    <div className="h-full flex items-center justify-center" style={{ backgroundColor: '#F5F7FA' }}>
+      <div className="max-w-lg w-full px-8">
+        <div className="bg-white rounded p-12 text-center" style={{ borderRadius: '4px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ backgroundColor: '#D1FAE5' }}>
+            <CheckCircle2 size={48} style={{ color: '#2D8B57' }} />
+          </div>
+
+          <h2 className="text-2xl font-medium mb-3" style={{ color: '#1A2B42' }}>
+            Successfully Validated
+          </h2>
+          <p className="text-gray-600 mb-8">
+            Documents synced with EHR securely
+          </p>
+
+          <div className="bg-gray-50 rounded p-4 mb-8 text-sm text-left" style={{ borderRadius: '4px' }}>
+            <div className="space-y-2 text-gray-700">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 size={16} style={{ color: '#2D8B57' }} />
+                <span>SOAP note uploaded to patient record</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 size={16} style={{ color: '#2D8B57' }} />
+                <span>Prescription sent to pharmacy</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 size={16} style={{ color: '#2D8B57' }} />
+                <span>Referral transmitted securely</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={onReturnToPatients}
+            className="w-full py-3 text-white font-medium rounded transition-colors hover:opacity-90"
+            style={{ backgroundColor: '#1A2B42', borderRadius: '4px' }}
+          >
+            Return to Patients List
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
