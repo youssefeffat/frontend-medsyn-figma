@@ -20,10 +20,10 @@ const todayAppointments: Appointment[] = [
     id: 'apt1',
     time: '09:00',
     patientId: '1',
-    patientName: 'Marie Dubois',
-    age: 61,
-    reason: 'Follow-up consultation for hypertension management',
-    medicalHistory: ['Hypertension (diagnosed 2018)', 'Type 2 Diabetes (diagnosed 2020)', 'Penicillin allergy']
+    patientName: 'Abdoullah Ichou',
+    age: 24,
+    reason: 'Consultation de suivi pour la prise en charge de l\'hypertension',
+    medicalHistory: ['Hypertension (diagnostiquée en 2018)', 'Diabète de type 2 (diagnostiqué en 2020)', 'Allergie à la pénicilline']
   },
   {
     id: 'apt2',
@@ -31,8 +31,8 @@ const todayAppointments: Appointment[] = [
     patientId: '2',
     patientName: 'Jean Martin',
     age: 48,
-    reason: 'Asthma exacerbation assessment',
-    medicalHistory: ['Asthma (diagnosed 2015)', 'Seasonal allergies']
+    reason: 'Évaluation d\'une exacerbation d\'asthme',
+    medicalHistory: ['Asthme (diagnostiqué en 2015)', 'Allergies saisonnières']
   },
   {
     id: 'apt3',
@@ -40,8 +40,8 @@ const todayAppointments: Appointment[] = [
     patientId: '3',
     patientName: 'Sophie Laurent',
     age: 35,
-    reason: 'Annual physical examination',
-    medicalHistory: ['No chronic conditions', 'Previous appendectomy (2019)']
+    reason: 'Examen médical annuel',
+    medicalHistory: ['Aucune pathologie chronique', 'Appendicectomie antérieure (2019)']
   },
   {
     id: 'apt4',
@@ -49,8 +49,8 @@ const todayAppointments: Appointment[] = [
     patientId: '4',
     patientName: 'Pierre Bernard',
     age: 52,
-    reason: 'Back pain consultation',
-    medicalHistory: ['Chronic lower back pain', 'Osteoarthritis']
+    reason: 'Consultation pour lombalgie',
+    medicalHistory: ['Lombalgie chronique', 'Arthrose']
   },
   {
     id: 'apt5',
@@ -58,8 +58,8 @@ const todayAppointments: Appointment[] = [
     patientId: '5',
     patientName: 'Isabelle Petit',
     age: 44,
-    reason: 'Routine diabetes check',
-    medicalHistory: ['Type 1 Diabetes (diagnosed 2005)', 'Hypothyroidism']
+    reason: 'Contrôle de routine du diabète',
+    medicalHistory: ['Diabète de type 1 (diagnostiqué en 2005)', 'Hypothyroïdie']
   }
 ];
 
@@ -72,10 +72,10 @@ export function HomeDashboard({ onStartRecording }: HomeDashboardProps) {
     <div className="h-full flex flex-col" style={{ backgroundColor: '#F5F7FA' }}>
       <div className="bg-white border-b border-gray-200 px-8 py-6">
         <h1 className="text-2xl font-medium mb-1" style={{ color: '#1A2B42' }}>
-          Home
+          Accueil
         </h1>
         <p className="text-sm text-gray-600">
-          {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          {new Date().toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         </p>
       </div>
 
@@ -84,7 +84,7 @@ export function HomeDashboard({ onStartRecording }: HomeDashboardProps) {
           <div className="p-6">
             <div className="flex items-center gap-2 mb-4">
               <Clock size={18} style={{ color: '#1A2B42' }} />
-              <h2 className="font-medium" style={{ color: '#1A2B42' }}>Today's Schedule</h2>
+              <h2 className="font-medium" style={{ color: '#1A2B42' }}>Planning du jour</h2>
             </div>
 
             <div className="space-y-2">
@@ -128,10 +128,10 @@ export function HomeDashboard({ onStartRecording }: HomeDashboardProps) {
                   </h2>
                   <div className="flex gap-6 text-sm text-gray-600">
                     <div>
-                      <span className="font-medium">Age:</span> {activeAppointment.age}
+                      <span className="font-medium">Âge :</span> {activeAppointment.age}
                     </div>
                     <div>
-                      <span className="font-medium">Time:</span> {activeAppointment.time}
+                      <span className="font-medium">Heure :</span> {activeAppointment.time}
                     </div>
                   </div>
                 </div>
@@ -140,7 +140,7 @@ export function HomeDashboard({ onStartRecording }: HomeDashboardProps) {
               <div className="space-y-4">
                 <div>
                   <h3 className="text-sm font-medium mb-2" style={{ color: '#1A2B42' }}>
-                    Reason for Visit
+                    Motif de consultation
                   </h3>
                   <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded" style={{ borderRadius: '4px' }}>
                     {activeAppointment.reason}
@@ -149,7 +149,7 @@ export function HomeDashboard({ onStartRecording }: HomeDashboardProps) {
 
                 <div>
                   <h3 className="text-sm font-medium mb-2" style={{ color: '#1A2B42' }}>
-                    Medical History
+                    Antécédents médicaux
                   </h3>
                   <div className="space-y-2">
                     {activeAppointment.medicalHistory.map((item, index) => (
@@ -172,7 +172,7 @@ export function HomeDashboard({ onStartRecording }: HomeDashboardProps) {
               className="w-full py-5 text-white font-medium rounded transition-colors hover:opacity-90 text-lg"
               style={{ backgroundColor: '#2D8B57', borderRadius: '4px' }}
             >
-              START RECORDING
+              DÉMARRER L'ENREGISTREMENT
             </button>
           </div>
         </div>

@@ -30,7 +30,7 @@ export default function App() {
   const [currentPatientName, setCurrentPatientName] = useState('');
 
   const patientNames: Record<string, string> = {
-    '1': 'Marie Dubois',
+    '1': 'Abdoullah Ichou',
     '2': 'Jean Martin',
     '3': 'Sophie Laurent',
     '4': 'Pierre Bernard',
@@ -46,7 +46,7 @@ export default function App() {
 
   const handleSelectPatient = (patientId: string) => {
     setSelectedPatientId(patientId);
-    setCurrentPatientName(patientNames[patientId] || 'Unknown Patient');
+    setCurrentPatientName(patientNames[patientId] || 'Patient inconnu');
     setCurrentView('patient-detail');
   };
 

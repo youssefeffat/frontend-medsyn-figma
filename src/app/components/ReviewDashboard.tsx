@@ -7,57 +7,57 @@ interface ReviewDashboardProps {
 }
 
 export function ReviewDashboard({ patientName, onValidate }: ReviewDashboardProps) {
-  const [soapNote, setSoapNote] = useState(`SUBJECTIVE:
-Patient presents with persistent headache for 3 days. Reports throbbing pain in frontal region, rated 6/10. No nausea or visual disturbances. Sleep quality has been poor.
+  const [soapNote, setSoapNote] = useState(`SUBJECTIF :
+Le patient présente des céphalées persistantes depuis 3 jours. Il décrit une douleur pulsatile frontale, évaluée à 6/10. Pas de nausées ni de troubles visuels. Qualité du sommeil altérée.
 
-OBJECTIVE:
-Vital Signs: BP 128/82, HR 76, Temp 36.8°C
-Alert and oriented, no acute distress
-Neurological exam: CN II-XII intact, no focal deficits
-Fundoscopic exam: No papilledema
+OBJECTIF :
+Signes vitaux : TA 128/82, FC 76, Temp 36,8°C
+Patient vigilant et orienté, sans détresse aiguë
+Examen neurologique : nerfs crâniens II-XII intacts, pas de déficit focal
+Fond d'œil : pas d'œdème papillaire
 
-ASSESSMENT:
-Tension-type headache, likely stress-related
-Rule out migraine without aura
+ÉVALUATION :
+Céphalée de tension, probablement liée au stress
+Éliminer une migraine sans aura
 
-PLAN:
-1. Ibuprofen 400mg PO TID PRN
-2. Sleep hygiene counseling
-3. Stress management techniques
-4. Follow-up in 1 week if symptoms persist
-5. Return immediately if severe symptoms develop`);
+PLAN :
+1. Ibuprofène 400 mg per os, 3 fois/jour si besoin
+2. Conseils d'hygiène du sommeil
+3. Techniques de gestion du stress
+4. Suivi dans 1 semaine si persistance des symptômes
+5. Revenir immédiatement en cas de symptômes sévères`);
 
-  const [prescription, setPrescription] = useState(`Ibuprofen 400mg
-Sig: Take 1 tablet by mouth three times daily as needed for headache
-Disp: 30 tablets
-Refills: 0
+  const [prescription, setPrescription] = useState(`Ibuprofène 400 mg
+Posologie : Prendre 1 comprimé par voie orale trois fois par jour si besoin pour céphalée
+Quantité : 30 comprimés
+Renouvellements : 0
 
-Instructions:
-- Take with food to minimize gastric irritation
-- Do not exceed 1200mg in 24 hours
-- Discontinue if symptoms resolve`);
+Instructions :
+- Prendre avec de la nourriture pour limiter l'irritation gastrique
+- Ne pas dépasser 1200 mg sur 24 heures
+- Arrêter si les symptômes disparaissent`);
 
-  const [referral, setReferral] = useState(`Referral to Neurology
+  const [referral, setReferral] = useState(`Adresse à la neurologie
 
-Reason: Persistent headache pattern requiring specialist evaluation
+Motif : Céphalées persistantes nécessitant une évaluation spécialisée
 
-Clinical Summary:
-${patientName} is a patient with recurrent headaches over the past month. Initial management with OTC analgesics provided minimal relief. No red flag symptoms present, but specialty consultation recommended for comprehensive headache workup and management optimization.
+Résumé clinique :
+${patientName} présente des céphalées récurrentes depuis le mois dernier. La prise en charge initiale par antalgiques en automédication a apporté un soulagement limité. Aucun signe d'alarme identifié, mais une consultation spécialisée est recommandée pour un bilan céphalalgique complet et une optimisation du traitement.
 
-Requested Services:
-- Neurological examination
-- Consider imaging if clinically indicated
-- Headache disorder classification
-- Treatment plan optimization`);
+Prestations demandées :
+- Examen neurologique
+- Envisager une imagerie si indiqué cliniquement
+- Classification du trouble céphalalgique
+- Optimisation du plan thérapeutique`);
 
   return (
     <div className="h-full flex flex-col" style={{ backgroundColor: '#F5F7FA' }}>
       <div className="bg-white border-b border-gray-200 px-8 py-6">
         <h1 className="text-2xl font-medium mb-2" style={{ color: '#1A2B42' }}>
-          Review & Validate
+          Revue et validation
         </h1>
         <p className="text-sm text-gray-600">
-          Consultation for {patientName}
+          Consultation de {patientName}
         </p>
       </div>
 
@@ -66,7 +66,7 @@ Requested Services:
           <div className="bg-white rounded p-6 border border-gray-200" style={{ borderRadius: '4px' }}>
             <div className="flex items-center gap-3 mb-4">
               <FileText size={20} style={{ color: '#1A2B42' }} />
-              <h3 className="font-medium" style={{ color: '#1A2B42' }}>Consultation Summary (SOAP)</h3>
+              <h3 className="font-medium" style={{ color: '#1A2B42' }}>Résumé de consultation (SOAP)</h3>
             </div>
             <textarea
               value={soapNote}
@@ -79,7 +79,7 @@ Requested Services:
           <div className="bg-white rounded p-6 border border-gray-200" style={{ borderRadius: '4px' }}>
             <div className="flex items-center gap-3 mb-4">
               <Pill size={20} style={{ color: '#1A2B42' }} />
-              <h3 className="font-medium" style={{ color: '#1A2B42' }}>Drafted Prescription</h3>
+              <h3 className="font-medium" style={{ color: '#1A2B42' }}>Ordonnance rédigée</h3>
             </div>
             <textarea
               value={prescription}
@@ -92,7 +92,7 @@ Requested Services:
           <div className="bg-white rounded p-6 border border-gray-200" style={{ borderRadius: '4px' }}>
             <div className="flex items-center gap-3 mb-4">
               <Send size={20} style={{ color: '#1A2B42' }} />
-              <h3 className="font-medium" style={{ color: '#1A2B42' }}>Referral Letters</h3>
+              <h3 className="font-medium" style={{ color: '#1A2B42' }}>Lettres d'adressage</h3>
             </div>
             <textarea
               value={referral}
@@ -108,11 +108,15 @@ Requested Services:
         <div className="max-w-5xl mx-auto flex justify-end">
           <button
             onClick={onValidate}
-            className="px-8 py-3 text-white font-medium rounded transition-colors hover:opacity-90 flex items-center gap-2"
-            style={{ backgroundColor: '#2D8B57', borderRadius: '4px' }}
+            className="px-10 py-4 text-white font-semibold rounded transition-all duration-300 hover:opacity-95 hover:scale-[1.02] flex items-center gap-3"
+            style={{
+              backgroundColor: '#DC2626',
+              borderRadius: '10px',
+              boxShadow: '0 12px 28px rgba(220, 38, 38, 0.35)'
+            }}
           >
-            <CheckCircle2 size={20} />
-            VALIDATE & SYNC TO EHR
+            <CheckCircle2 size={22} />
+            SIGNER ET VALIDER LE DOCUMENT
           </button>
         </div>
       </div>

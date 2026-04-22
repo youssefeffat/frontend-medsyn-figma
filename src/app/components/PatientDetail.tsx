@@ -9,26 +9,26 @@ interface PatientDetailProps {
 
 const patientData: Record<string, any> = {
   '1': {
-    name: 'Marie Dubois',
-    dob: '1965-03-15',
+    name: 'Abdoullah Ichou',
+    dob: '2002-03-15',
     id: 'P-2024-001',
     allergies: ['Penicillin', 'Latex'],
-    conditions: ['Hypertension', 'Type 2 Diabetes'],
+    conditions: ['Hypertension', 'Diabète de type 2'],
     consultations: [
-      { date: '2026-04-20', type: 'Follow-up', chief: 'Blood pressure check' },
-      { date: '2026-03-15', type: 'Routine', chief: 'Diabetes management' },
-      { date: '2026-02-10', type: 'Follow-up', chief: 'Post-surgery review' }
+      { date: '2026-04-20', type: 'Suivi', chief: 'Contrôle de la pression artérielle' },
+      { date: '2026-03-15', type: 'Routine', chief: 'Prise en charge du diabète' },
+      { date: '2026-02-10', type: 'Suivi', chief: 'Contrôle post-opératoire' }
     ]
   },
   '2': {
     name: 'Jean Martin',
     dob: '1978-07-22',
     id: 'P-2024-002',
-    allergies: ['None'],
-    conditions: ['Asthma'],
+    allergies: ['Aucune'],
+    conditions: ['Asthme'],
     consultations: [
-      { date: '2026-04-19', type: 'Urgent', chief: 'Asthma exacerbation' },
-      { date: '2026-01-20', type: 'Routine', chief: 'Annual check-up' }
+      { date: '2026-04-19', type: 'Urgente', chief: 'Exacerbation d\'asthme' },
+      { date: '2026-01-20', type: 'Routine', chief: 'Bilan annuel' }
     ]
   }
 };
@@ -45,7 +45,7 @@ export function PatientDetail({ patientId, onBack, onStartConsultation }: Patien
           className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 mb-4"
         >
           <ArrowLeft size={16} />
-          Back to Patients
+          Retour aux patients
         </button>
 
         <div className="flex items-start justify-between">
@@ -55,19 +55,19 @@ export function PatientDetail({ patientId, onBack, onStartConsultation }: Patien
             </h1>
             <div className="flex gap-6 text-sm text-gray-600">
               <div>
-                <span className="font-medium">DOB:</span> {new Date(patient.dob).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                <span className="font-medium">Date de naissance :</span> {new Date(patient.dob).toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' })}
               </div>
               <div>
-                <span className="font-medium">Patient ID:</span> {patient.id}
+                <span className="font-medium">ID patient :</span> {patient.id}
               </div>
             </div>
             <div className="mt-3 flex gap-4 text-sm">
               <div>
-                <span className="font-medium text-gray-700">Allergies:</span>{' '}
+                <span className="font-medium text-gray-700">Allergies :</span>{' '}
                 <span className="text-red-600">{patient.allergies.join(', ')}</span>
               </div>
               <div>
-                <span className="font-medium text-gray-700">Conditions:</span>{' '}
+                <span className="font-medium text-gray-700">Pathologies :</span>{' '}
                 <span className="text-gray-600">{patient.conditions.join(', ')}</span>
               </div>
             </div>
@@ -78,7 +78,7 @@ export function PatientDetail({ patientId, onBack, onStartConsultation }: Patien
             className="px-6 py-2.5 text-white font-medium rounded transition-colors hover:opacity-90"
             style={{ backgroundColor: '#2D8B57', borderRadius: '4px' }}
           >
-            New Consultation
+            Nouvelle consultation
           </button>
         </div>
       </div>
@@ -125,10 +125,10 @@ export function PatientDetail({ patientId, onBack, onStartConsultation }: Patien
                     <div className="flex items-start justify-between mb-2">
                       <div>
                         <h3 className="font-medium" style={{ color: '#1A2B42' }}>
-                          {consultation.type} Visit
+                          Consultation {consultation.type.toLowerCase()}
                         </h3>
                         <p className="text-sm text-gray-600 mt-1">
-                          {new Date(consultation.date).toLocaleDateString('en-US', {
+                          {new Date(consultation.date).toLocaleDateString('fr-FR', {
                             year: 'numeric',
                             month: 'long',
                             day: 'numeric'
@@ -143,11 +143,11 @@ export function PatientDetail({ patientId, onBack, onStartConsultation }: Patien
                           color: '#065F46'
                         }}
                       >
-                        Complete
+                        Terminée
                       </span>
                     </div>
                     <p className="text-sm text-gray-700">
-                      <span className="font-medium">Chief Complaint:</span> {consultation.chief}
+                      <span className="font-medium">Motif principal :</span> {consultation.chief}
                     </p>
                   </div>
                 </div>
@@ -159,7 +159,7 @@ export function PatientDetail({ patientId, onBack, onStartConsultation }: Patien
         {activeTab === 'documents' && (
           <div className="bg-white rounded p-8 text-center" style={{ borderRadius: '4px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
             <FileText size={48} className="mx-auto text-gray-400 mb-3" />
-            <p className="text-gray-600">No documents available</p>
+            <p className="text-gray-600">Aucun document disponible</p>
           </div>
         )}
       </div>

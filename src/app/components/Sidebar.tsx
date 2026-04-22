@@ -45,7 +45,7 @@ export function Sidebar({ isCollapsed, onToggle, currentView, onNavigate, doctor
           }`}
         >
           <Home size={20} />
-          {!isCollapsed && <span>Home</span>}
+          {!isCollapsed && <span>Accueil</span>}
         </button>
 
         <button
@@ -71,7 +71,7 @@ export function Sidebar({ isCollapsed, onToggle, currentView, onNavigate, doctor
           {!isCollapsed && (
             <div className="text-sm">
               <div className="font-medium">{doctorName}</div>
-              <div className="text-white/60 text-xs">Physician</div>
+              <div className="text-white/60 text-xs">Médecin</div>
             </div>
           )}
         </div>

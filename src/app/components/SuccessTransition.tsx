@@ -14,25 +14,25 @@ export function SuccessTransition({ onReturnToPatients }: SuccessTransitionProps
           </div>
 
           <h2 className="text-2xl font-medium mb-3" style={{ color: '#1A2B42' }}>
-            Successfully Validated
+            Validation réussie
           </h2>
           <p className="text-gray-600 mb-8">
-            Documents synced with EHR securely
+            Documents synchronisés avec le DPI en toute sécurité
           </p>
 
           <div className="bg-gray-50 rounded p-4 mb-8 text-sm text-left" style={{ borderRadius: '4px' }}>
             <div className="space-y-2 text-gray-700">
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={16} style={{ color: '#2D8B57' }} />
-                <span>SOAP note uploaded to patient record</span>
+                <span>Note SOAP ajoutée au dossier patient</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={16} style={{ color: '#2D8B57' }} />
-                <span>Prescription sent to pharmacy</span>
+                <span>Ordonnance transmise à la pharmacie</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={16} style={{ color: '#2D8B57' }} />
-                <span>Referral transmitted securely</span>
+                <span>Adressage transmis de manière sécurisée</span>
               </div>
             </div>
           </div>
@@ -42,7 +42,7 @@ export function SuccessTransition({ onReturnToPatients }: SuccessTransitionProps
             className="w-full py-3 text-white font-medium rounded transition-colors hover:opacity-90"
             style={{ backgroundColor: '#1A2B42', borderRadius: '4px' }}
           >
-            Return to Patients List
+            Retour à la liste des patients
           </button>
         </div>
       </div>

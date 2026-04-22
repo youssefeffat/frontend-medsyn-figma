@@ -19,25 +19,25 @@ export function ConsultationPrep({ patientName, onStart }: ConsultationPrepProps
             <h2 className="text-2xl font-medium mb-2" style={{ color: '#1A2B42' }}>
               {patientName}
             </h2>
-            <p className="text-gray-600">Ready to begin consultation</p>
+            <p className="text-gray-600">Prêt à commencer la consultation</p>
           </div>
 
           <div className="bg-gray-50 rounded p-6 mb-8" style={{ borderRadius: '4px' }}>
             <p className="text-sm text-gray-700 mb-4">
-              Click START to begin voice recording. Medsyn'AI will listen and transcribe your entire consultation.
+              Cliquez sur DÉMARRER pour commencer l'enregistrement vocal. Medsyn'AI écoutera et transcrira toute votre consultation.
             </p>
             <div className="grid grid-cols-3 gap-4 text-xs text-gray-600">
               <div>
-                <div className="font-medium text-gray-900 mb-1">Secure</div>
-                <div>HDS compliant</div>
+                <div className="font-medium text-gray-900 mb-1">Sécurisé</div>
+                <div>Conforme HDS</div>
               </div>
               <div>
-                <div className="font-medium text-gray-900 mb-1">Private</div>
-                <div>End-to-end encrypted</div>
+                <div className="font-medium text-gray-900 mb-1">Confidentiel</div>
+                <div>Chiffré de bout en bout</div>
               </div>
               <div>
-                <div className="font-medium text-gray-900 mb-1">Accurate</div>
-                <div>Medical terminology</div>
+                <div className="font-medium text-gray-900 mb-1">Précis</div>
+                <div>Terminologie médicale</div>
               </div>
             </div>
           </div>
@@ -48,7 +48,7 @@ export function ConsultationPrep({ patientName, onStart }: ConsultationPrepProps
             style={{ backgroundColor: '#2D8B57', borderRadius: '4px' }}
           >
             <Play size={24} fill="white" />
-            START CONSULTATION
+            DÉMARRER LA CONSULTATION
           </button>
         </div>
       </div>
