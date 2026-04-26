@@ -6,14 +6,14 @@ interface SuccessTransitionProps {
 
 export function SuccessTransition({ onReturnToPatients }: SuccessTransitionProps) {
   return (
-    <div className="h-full flex items-center justify-center" style={{ backgroundColor: '#F5F7FA' }}>
+    <div className="h-full flex items-center justify-center" style={{ backgroundColor: 'var(--color-accent)' }}>
       <div className="max-w-lg w-full px-8">
         <div className="bg-white rounded p-12 text-center" style={{ borderRadius: '4px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-          <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ backgroundColor: '#D1FAE5' }}>
-            <CheckCircle2 size={48} style={{ color: '#2D8B57' }} />
+          <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ backgroundColor: 'var(--color-success-bg)' }}>
+            <CheckCircle2 size={48} style={{ color: 'var(--color-success-foreground)' }} />
           </div>
 
-          <h2 className="text-2xl font-medium mb-3" style={{ color: '#1A2B42' }}>
+          <h2 className="text-2xl font-medium mb-3" style={{ color: 'var(--brand-foreground)' }}>
             Validation réussie
           </h2>
           <p className="text-gray-600 mb-8">
@@ -23,15 +23,15 @@ export function SuccessTransition({ onReturnToPatients }: SuccessTransitionProps
           <div className="bg-gray-50 rounded p-4 mb-8 text-sm text-left" style={{ borderRadius: '4px' }}>
             <div className="space-y-2 text-gray-700">
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={16} style={{ color: '#2D8B57' }} />
+                <CheckCircle2 size={16} style={{ color: 'var(--color-success-foreground)' }} />
                 <span>Note SOAP ajoutée au dossier patient</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={16} style={{ color: '#2D8B57' }} />
+                <CheckCircle2 size={16} style={{ color: 'var(--color-success-foreground)' }} />
                 <span>Ordonnance transmise à la pharmacie</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={16} style={{ color: '#2D8B57' }} />
+                <CheckCircle2 size={16} style={{ color: 'var(--color-success-foreground)' }} />
                 <span>Adressage transmis de manière sécurisée</span>
               </div>
             </div>
@@ -40,7 +40,7 @@ export function SuccessTransition({ onReturnToPatients }: SuccessTransitionProps
           <button
             onClick={onReturnToPatients}
             className="w-full py-3 text-white font-medium rounded transition-colors hover:opacity-90"
-            style={{ backgroundColor: '#1A2B42', borderRadius: '4px' }}
+            style={{ backgroundColor: 'var(--brand)', borderRadius: '4px' }}
           >
             Retour à la liste des patients
           </button>

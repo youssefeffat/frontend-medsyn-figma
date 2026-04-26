@@ -1,4 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Poppins:wght@400;600;700&display=swap');
+
 :root {
 	--font-sans: "Inter", "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 	--font-display: "Manrope", "Inter", "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+	--font-regular: 'Lato', var(--font-sans);
+	--font-bold: 'Poppins', var(--font-display);
+}
+
+html, body, #root {
+	font-family: var(--font-regular);
+}
+
+/* Use Poppins for elements with Tailwind bold/medium classes */
+.font-medium, .font-semibold, .font-bold, .font-extrabold {
+	font-family: var(--font-bold) !important;
 }

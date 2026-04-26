@@ -28,6 +28,26 @@ export default function App() {
   const [doctorName, setDoctorName] = useState('');
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [currentPatientName, setCurrentPatientName] = useState('');
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    try {
+      const stored = localStorage.getItem('theme');
+      return stored ? stored === 'dark' : false;
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      if (isDark) document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    } catch {
+      // ignore (SSR or no localStorage)
+    }
+  }, [isDark]);
+
+  const toggleTheme = () => setIsDark(prev => !prev);
 
   const patientNames: Record<string, string> = {
     '1': 'Abdoullah Ichou',
@@ -81,7 +101,7 @@ export default function App() {
   };
 
   if (!isAuthenticated) {
-    return <Login onLogin={handleLogin} />;
+    return <Login onLogin={handleLogin} isDark={isDark} onToggleTheme={toggleTheme} />;
   }
 
   return (
@@ -100,6 +120,8 @@ export default function App() {
           }
         }}
         doctorName={doctorName}
+        isDark={isDark}
+        onThemeToggle={toggleTheme}
       />
 
       <div className="flex-1 overflow-hidden">

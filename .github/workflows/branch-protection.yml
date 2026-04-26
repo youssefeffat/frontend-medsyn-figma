@@ -1,0 +1,93 @@
+name: Apply Branch Protection
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to protect'
+        required: true
+        default: 'main'
+      allowed_user:
+        description: 'User allowed to push'
+        required: true
+        default: 'youssefeffat'
+      require_code_owner_review:
+        description: 'Require code owner review (true/false)'
+        required: false
+        default: 'true'
+      required_approving_review_count:
+        description: 'Number of approving reviews required'
+        required: false
+        default: '1'
+      enforce_admins:
+        description: 'Apply protection to administrators (true/false)'
+        required: false
+        default: 'true'
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare
+        run: echo "Preparing to apply branch protection for ${{ github.event.inputs.branch }}"
+
+      - name: Apply branch protection via GitHub API
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.event.inputs.branch }}
+          ALLOWED_USER: ${{ github.event.inputs.allowed_user }}
+          REQUIRE_CODE_OWNER: ${{ github.event.inputs.require_code_owner_review }}
+          REQUIRED_APPROVING_REVIEW_COUNT: ${{ github.event.inputs.required_approving_review_count }}
+          ENFORCE_ADMINS: ${{ github.event.inputs.enforce_admins }}
+          TOKEN: ${{ secrets.BRANCH_PROTECTION_TOKEN }}
+        run: |
+          if [ -z "${TOKEN}" ]; then
+            echo "Error: set repository secret BRANCH_PROTECTION_TOKEN with a PAT that has repo admin permissions."
+            exit 1
+          fi
+
+          # Normalize boolean inputs to 'true' or 'false'
+          lc() { echo "$1" | tr '[:upper:]' '[:lower:]' ; }
+          REQUIRE_CODE_OWNER=$(lc "$REQUIRE_CODE_OWNER")
+          ENFORCE_ADMINS=$(lc "$ENFORCE_ADMINS")
+          if [ -z "$REQUIRED_APPROVING_REVIEW_COUNT" ]; then
+            REQUIRED_APPROVING_REVIEW_COUNT=1
+          fi
+
+          OWNER="$(echo "$GITHUB_REPOSITORY" | cut -d'/' -f1)"
+          REPO="$(echo "$GITHUB_REPOSITORY" | cut -d'/' -f2)"
+
+          PAYLOAD=$(cat <<EOF
+{
+  "required_status_checks": null,
+  "enforce_admins": ${ENFORCE_ADMINS},
+  "required_pull_request_reviews": {
+    "dismiss_stale_reviews": false,
+    "require_code_owner_reviews": ${REQUIRE_CODE_OWNER},
+    "required_approving_review_count": ${REQUIRED_APPROVING_REVIEW_COUNT}
+  },
+  "restrictions": {
+    "users": ["${ALLOWED_USER}"],
+    "teams": []
+  }
+}
+EOF
+)
+
+          echo "$PAYLOAD" > /tmp/payload.json
+          echo "Applying branch protection for $OWNER/$REPO:$BRANCH"
+          http_code=$(curl -sS -o /tmp/response.json -w "%{http_code}" -X PUT \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/payload.json \
+            "https://api.github.com/repos/${OWNER}/${REPO}/branches/${BRANCH}/protection")
+
+          echo "HTTP status: $http_code"
+          cat /tmp/response.json || true
+          if [ "$http_code" -ge 200 ] && [ "$http_code" -lt 300 ]; then
+            echo "Branch protection applied successfully."
+          else
+            echo "Failed to apply branch protection (HTTP $http_code)."
+            exit 1
+          fi

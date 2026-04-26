@@ -51,9 +51,9 @@ Prestations demandées :
 - Optimisation du plan thérapeutique`);
 
   return (
-    <div className="h-full flex flex-col" style={{ backgroundColor: '#F5F7FA' }}>
+    <div className="h-full flex flex-col" style={{ backgroundColor: 'var(--color-accent)' }}>
       <div className="bg-white border-b border-gray-200 px-8 py-6">
-        <h1 className="text-2xl font-medium mb-2" style={{ color: '#1A2B42' }}>
+        <h1 className="text-2xl font-medium mb-2" style={{ color: 'var(--brand-foreground)' }}>
           Revue et validation
         </h1>
         <p className="text-sm text-gray-600">
@@ -65,40 +65,40 @@ Prestations demandées :
         <div className="max-w-5xl mx-auto space-y-6">
           <div className="bg-white rounded p-6 border border-gray-200" style={{ borderRadius: '4px' }}>
             <div className="flex items-center gap-3 mb-4">
-              <FileText size={20} style={{ color: '#1A2B42' }} />
-              <h3 className="font-medium" style={{ color: '#1A2B42' }}>Résumé de consultation (SOAP)</h3>
+              <FileText size={20} style={{ color: 'var(--brand-foreground)' }} />
+              <h3 className="font-medium" style={{ color: 'var(--brand-foreground)' }}>Résumé de consultation (SOAP)</h3>
             </div>
             <textarea
               value={soapNote}
               onChange={(e) => setSoapNote(e.target.value)}
               className="w-full p-4 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-emerald-600 font-mono text-sm"
-              style={{ borderRadius: '4px', backgroundColor: '#F5F7FA', minHeight: '320px' }}
+              style={{ borderRadius: '4px', backgroundColor: 'var(--color-accent)', minHeight: '320px' }}
             />
           </div>
 
           <div className="bg-white rounded p-6 border border-gray-200" style={{ borderRadius: '4px' }}>
             <div className="flex items-center gap-3 mb-4">
-              <Pill size={20} style={{ color: '#1A2B42' }} />
-              <h3 className="font-medium" style={{ color: '#1A2B42' }}>Ordonnance rédigée</h3>
+              <Pill size={20} style={{ color: 'var(--brand-foreground)' }} />
+              <h3 className="font-medium" style={{ color: 'var(--brand-foreground)' }}>Ordonnance rédigée</h3>
             </div>
             <textarea
               value={prescription}
               onChange={(e) => setPrescription(e.target.value)}
               className="w-full p-4 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-emerald-600 font-mono text-sm"
-              style={{ borderRadius: '4px', backgroundColor: '#F5F7FA', minHeight: '180px' }}
+              style={{ borderRadius: '4px', backgroundColor: 'var(--color-accent)', minHeight: '180px' }}
             />
           </div>
 
           <div className="bg-white rounded p-6 border border-gray-200" style={{ borderRadius: '4px' }}>
             <div className="flex items-center gap-3 mb-4">
-              <Send size={20} style={{ color: '#1A2B42' }} />
-              <h3 className="font-medium" style={{ color: '#1A2B42' }}>Lettres d'adressage</h3>
+              <Send size={20} style={{ color: 'var(--brand-foreground)' }} />
+              <h3 className="font-medium" style={{ color: 'var(--brand-foreground)' }}>Lettres d'adressage</h3>
             </div>
             <textarea
               value={referral}
               onChange={(e) => setReferral(e.target.value)}
               className="w-full p-4 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-emerald-600 font-mono text-sm"
-              style={{ borderRadius: '4px', backgroundColor: '#F5F7FA', minHeight: '220px' }}
+              style={{ borderRadius: '4px', backgroundColor: 'var(--color-accent)', minHeight: '220px' }}
             />
           </div>
         </div>
@@ -110,7 +110,7 @@ Prestations demandées :
             onClick={onValidate}
             className="px-10 py-4 text-white font-semibold rounded transition-all duration-300 hover:opacity-95 hover:scale-[1.02] flex items-center gap-3"
             style={{
-              backgroundColor: '#DC2626',
+              backgroundColor: 'var(--color-destructive)',
               borderRadius: '10px',
               boxShadow: '0 12px 28px rgba(220, 38, 38, 0.35)'
             }}

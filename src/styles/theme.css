@@ -2,14 +2,16 @@
 
 :root {
   --font-size: 16px;
+  --brand: #1d2e6b;
+  --brand-foreground: #1A2B42;
   --background: #ffffff;
   --foreground: oklch(0.145 0 0);
   --card: #ffffff;
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: #030213;
-  --primary-foreground: oklch(1 0 0);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
   --secondary: oklch(0.95 0.0058 264.53);
   --secondary-foreground: #030213;
   --muted: #ececf0;
@@ -22,6 +24,9 @@
   --input: transparent;
   --input-background: #f3f3f5;
   --switch-background: #cbced4;
+  --on-brand: #ffffff;
+  --success-bg: #D1FAE5;
+  --success-foreground: #2D8B57;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --ring: oklch(0.708 0 0);
@@ -42,14 +47,15 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  --background: #000000;
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.145 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.145 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --brand-foreground: #fbf9f1;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -76,6 +82,81 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.269 0 0);
   --sidebar-ring: oklch(0.439 0 0);
+  --on-brand: var(--brand-foreground);
+  --success-bg: #D1FAE5;
+  --success-foreground: #2D8B57;
+}
+
+/* Decorative bubble for Login (day mode) */
+.login-page {
+  position: relative;
+  background: var(--brand);
+  transition: background-color 200ms ease;
+  overflow: hidden;
+}
+
+.dark .login-page {
+  background: var(--background);
+}
+
+.decorative-bubble {
+  position: absolute;
+  right: -10%;
+  top: 6%;
+  width: 56vmin;
+  height: 56vmin;
+  border-radius: 48% 52% 60% 40% / 55% 45% 60% 40%;
+  background:
+    radial-gradient(35% 35% at 25% 30%, rgba(251,249,241,0.28), transparent 20%),
+    radial-gradient(60% 60% at 75% 60%, rgba(24,0,173,0.14), rgba(29,46,107,0.06) 60%),
+    linear-gradient(135deg, rgba(29,46,107,0.12), rgba(24,0,173,0.08), rgba(0,0,0,0.04));
+  filter: blur(40px) saturate(120%);
+  mix-blend-mode: screen;
+  opacity: 0.95;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.decorative-bubble::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,0.7), rgba(255,255,255,0.12) 12%, transparent 30%),
+    linear-gradient(120deg, rgba(251,249,241,0.15), rgba(24,0,173,0.08) 40%, rgba(29,46,107,0.06) 70%);
+  mix-blend-mode: overlay;
+  opacity: 0.9;
+}
+
+.decorative-bubble::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  top: 8%;
+  width: 45%;
+  height: 30%;
+  background: radial-gradient(circle at 20% 20%, rgba(251,249,241,0.9), rgba(251,249,241,0.12) 25%, transparent 45%);
+  border-radius: 40%;
+  transform: rotate(-18deg);
+  mix-blend-mode: screen;
+  opacity: 0.9;
+}
+
+.dark .decorative-bubble {
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.login-page .w-full.max-w-md,
+.login-page .login-card {
+  position: relative;
+  z-index: 10;
+}
+
+.login-card {
+  z-index: 20;
 }
 
 @theme inline {
@@ -106,6 +187,9 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --radius-sm: calc(var(--radius) - 4px);
+  --color-on-brand: var(--on-brand);
+  --color-success-bg: var(--success-bg);
+  --color-success-foreground: var(--success-foreground);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);

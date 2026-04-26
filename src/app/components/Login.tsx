@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import { Lock, User } from 'lucide-react';
+import { Lock, User, Sun, Moon } from 'lucide-react';
+// import TopGraphic from '@/assets/top-right-graphic.svg';
+// import Stetoscope from '@/assets/stetoscope.png';
 
 interface LoginProps {
   onLogin: (name: string) => void;
+  isDark?: boolean;
+  onToggleTheme?: () => void;
 }
 
-export function Login({ onLogin }: LoginProps) {
+export function Login({ onLogin, isDark, onToggleTheme }: LoginProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('Docteur Youssef Effat');
@@ -16,22 +20,48 @@ export function Login({ onLogin }: LoginProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#F5F7FA' }}>
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-600 mb-4">
-            <span className="text-2xl font-medium text-white">M</span>
+    <div className="login-page min-h-screen flex items-center justify-center">
+      <div className="decorative-bubble" aria-hidden />
+      {/* {!isDark && (
+        <img
+          src={TopGraphic}
+          alt=""
+          aria-hidden="true"
+          className="absolute pointer-events-none"
+          style={{
+            zIndex: 5,
+            height: '1970px',
+            width: '1900px',
+            opacity: 0.98,
+            mixBlendMode: 'screen',
+            right: '0vw',
+            top: '48%',
+            transform: 'translateY(-50%)'
+          }}
+        />
+      )} */}
+      <div className="w-full max-w-md relative z-10">
+        <div className="flex items-center justify-between mb-8">
+          <div className="text-center w-full">
+            <div className="inline-flex items-center justify-center mb-4" style={{ backgroundColor: 'transparent' }}>
+              {/* <img src={Stetoscope} alt="Stéthoscope" className="w-240 h-24 object-contain" /> */}
+            </div>
+            <h1 className="text-2xl font-bold mb-2" style={{ color: 'var(--color-on-brand)' }}>MEDSYN'IA</h1>
+            <p className="text-sm" style={{ color: 'var(--color-on-brand)' }}>Votre assistant vocal IA qui redonne du temps au soin</p>
           </div>
-          <h1 className="text-2xl font-medium mb-2" style={{ color: '#1A2B42' }}>Medsyn'AI</h1>
-          <p className="text-sm text-gray-600">Assistant vocal clinique IA</p>
+          {/* <div className="ml-4">
+            <button onClick={onToggleTheme} className="p-2 rounded" aria-label="Toggle theme">
+              {isDark ? <Sun size={18} className="text-white" /> : <Moon size={18} className="text-gray-800" />}
+            </button>
+          </div> */}
         </div>
 
-        <div className="bg-white p-8 rounded" style={{ borderRadius: '4px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-          <h2 className="text-lg font-medium mb-6" style={{ color: '#1A2B42' }}>Connexion</h2>
+        <div className="login-card p-8 rounded" style={{ borderRadius: '4px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', backgroundColor: 'var(--color-card)' }}>
+          <h2 className="text-lg font-medium mb-6" style={{ color: 'var(--brand-foreground)' }}>Connexion</h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: '#1A2B42' }}>
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--brand-foreground)' }}>
                 E-mail
               </label>
               <div className="relative">
@@ -40,8 +70,8 @@ export function Login({ onLogin }: LoginProps) {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-emerald-600"
-                  style={{ borderRadius: '4px', backgroundColor: '#F5F7FA' }}
+                    className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded focus:outline-none"
+                        style={{ borderRadius: '4px', backgroundColor: 'var(--color-input-background)', outlineColor: 'var(--brand)' }}
                   placeholder="medecin@hopital.fr"
                   required
                 />
@@ -49,7 +79,7 @@ export function Login({ onLogin }: LoginProps) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: '#1A2B42' }}>
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--brand-foreground)' }}>
                 Mot de passe
               </label>
               <div className="relative">
@@ -58,8 +88,8 @@ export function Login({ onLogin }: LoginProps) {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-emerald-600"
-                  style={{ borderRadius: '4px', backgroundColor: '#F5F7FA' }}
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded focus:outline-none"
+                      style={{ borderRadius: '4px', backgroundColor: 'var(--color-input-background)', outlineColor: 'var(--brand)' }}
                   placeholder="••••••••"
                   required
                 />
@@ -69,7 +99,7 @@ export function Login({ onLogin }: LoginProps) {
             <button
               type="submit"
               className="w-full py-3 text-white font-medium rounded transition-colors hover:opacity-90"
-              style={{ backgroundColor: '#2D8B57', borderRadius: '4px' }}
+                  style={{ backgroundColor: 'var(--brand)', borderRadius: '4px' }}
             >
               Se connecter en toute sécurité
             </button>

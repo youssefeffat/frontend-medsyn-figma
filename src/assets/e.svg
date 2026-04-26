@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d2e6b" stop-opacity="0.92" />
+      <stop offset="50%" stop-color="#1800ad" stop-opacity="0.68" />
+      <stop offset="100%" stop-color="#fbf9f1" stop-opacity="0.45" />
+    </linearGradient>
+    <radialGradient id="g2" cx="30%" cy="24%" r="40%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- main organic blob, partially transparent so page background shows through -->
+  <path d="M470,120 C520,200 520,320 460,390 C400,460 300,520 200,480 C100,440 80,320 120,240 C160,160 320,40 470,120 Z"
+        fill="url(#g1)" fill-opacity="0.84" />
+
+  <!-- glossy highlights -->
+  <ellipse cx="420" cy="120" rx="80" ry="36" fill="url(#g2)" opacity="0.95" />
+  <ellipse cx="260" cy="180" rx="46" ry="22" fill="url(#g2)" opacity="0.85" />
+
+  <!-- subtle inner shadow / depth -->
+  <circle cx="360" cy="300" r="110" fill="#000" opacity="0.03" />
+
+  <!-- soft colorful rim to pick up brand hues -->
+  <g opacity="0.32" style="mix-blend-mode:screen">
+    <path d="M470,120 C520,200 520,320 460,390 C400,460 300,520 200,480 C100,440 80,320 120,240 C160,160 320,40 470,120 Z"
+          fill="rgba(24,0,173,0.16)" />
+    <path d="M470,120 C520,200 520,320 460,390 C400,460 300,520 200,480 C100,440 80,320 120,240 C160,160 320,40 470,120 Z"
+          fill="rgba(251,249,241,0.08)" transform="translate(-10,-8) scale(1.02)" />
+  </g>
+</svg>

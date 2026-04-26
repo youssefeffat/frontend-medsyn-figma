@@ -1,4 +1,4 @@
-import { Home, Users, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Home, Users, ChevronLeft, ChevronRight, Sun, Moon } from 'lucide-react';
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -6,16 +6,18 @@ interface SidebarProps {
   currentView: string;
   onNavigate: (view: string) => void;
   doctorName: string;
+  isDark?: boolean;
+  onThemeToggle?: () => void;
 }
 
-export function Sidebar({ isCollapsed, onToggle, currentView, onNavigate, doctorName }: SidebarProps) {
+export function Sidebar({ isCollapsed, onToggle, currentView, onNavigate, doctorName, isDark, onThemeToggle }: SidebarProps) {
   return (
     <div
       className="h-full flex flex-col transition-all duration-300"
       style={{
         width: isCollapsed ? '64px' : '240px',
-        backgroundColor: '#1A2B42',
-        color: 'white'
+        backgroundColor: 'var(--brand-foreground)',
+        color: 'var(--color-on-brand)'
       }}
     >
       <div className="p-4 flex items-center justify-between">
@@ -24,15 +26,24 @@ export function Sidebar({ isCollapsed, onToggle, currentView, onNavigate, doctor
             <div className="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center">
               <span className="text-sm font-medium">M</span>
             </div>
-            <span className="font-medium">Medsyn'AI</span>
+            <span className="font-medium">Medsyn'IA</span>
           </div>
         )}
-        <button
-          onClick={onToggle}
-          className="p-1.5 rounded hover:bg-white/10 transition-colors"
-        >
-          {isCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onThemeToggle}
+            className="p-1.5 rounded hover:bg-white/10 transition-colors flex items-center justify-center"
+            aria-label="Toggle theme"
+          >
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          <button
+            onClick={onToggle}
+            className="p-1.5 rounded hover:bg-white/10 transition-colors"
+          >
+            {isCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
+          </button>
+        </div>
       </div>
 
       <nav className="flex-1 px-2 py-4 space-y-1">
