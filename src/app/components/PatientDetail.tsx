@@ -1,10 +1,11 @@
 import { ArrowLeft, Calendar, FileText } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 
 interface PatientDetailProps {
-  patientId: string;
-  onBack: () => void;
-  onStartConsultation: () => void;
+  patientId?: string;
+  onBack?: () => void;
+  onStartConsultation?: () => void;
 }
 
 const patientData: Record<string, any> = {
@@ -35,7 +36,21 @@ const patientData: Record<string, any> = {
 
 export function PatientDetail({ patientId, onBack, onStartConsultation }: PatientDetailProps) {
   const [activeTab, setActiveTab] = useState<'consultations' | 'documents'>('consultations');
-  const patient = patientData[patientId] || patientData['1'];
+  const params = useParams();
+  const navigate = useNavigate();
+  const id = patientId || params.id || '1';
+  const patient = patientData[id] || patientData['1'];
+
+  // fallback navigation handlers when props are not provided
+  const handleBack = () => {
+    if (onBack) return onBack();
+    navigate('/patients');
+  };
+
+  const handleStartConsultation = () => {
+    if (onStartConsultation) return onStartConsultation();
+    navigate('/consultation/prep');
+  };
 
   return (
     <div className="h-full flex flex-col" style={{ backgroundColor: '#F5F7FA' }}>

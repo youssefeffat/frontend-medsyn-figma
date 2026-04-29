@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Routes, Route, useNavigate, useLocation, useParams, Navigate } from 'react-router-dom';
 import { Sidebar } from './components/Sidebar';
 import { Login } from './components/Login';
 import { HomeDashboard } from './components/HomeDashboard';
@@ -9,6 +10,13 @@ import { ActiveListening } from './components/ActiveListening';
 import { BackendProcessing } from './components/BackendProcessing';
 import { ReviewDashboard } from './components/ReviewDashboard';
 import { SuccessTransition } from './components/SuccessTransition';
+import { useAuth } from '../context/AuthContext';
+import * as api from '../lib/api';
+import RequireAuth from './RequireAuth';
+
+const POLL_INTERVAL_MS = Number(import.meta.env.VITE_POLL_INTERVAL_MS) || 2000;
+const RECORDING_EXT = import.meta.env.VITE_RECORDING_EXT || 'webm';
+const RECORDING_MIME = import.meta.env.VITE_RECORDING_MIME_TYPE || 'audio/webm';
 
 type ViewType =
   | 'login'
@@ -22,8 +30,10 @@ type ViewType =
   | 'success-transition';
 
 export default function App() {
-  const [currentView, setCurrentView] = useState<ViewType>('login');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [doctorName, setDoctorName] = useState('');
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
@@ -43,7 +53,7 @@ export default function App() {
       else document.documentElement.classList.remove('dark');
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
     } catch {
-      // ignore (SSR or no localStorage)
+      // ignore
     }
   }, [isDark]);
 
@@ -58,50 +68,105 @@ export default function App() {
     '6': 'Luc Moreau',
   };
 
+  const [jobResult, setJobResult] = useState<any | null>(null);
+  const [jobId, setJobId] = useState<string | null>(null);
+
+  const getViewFromPath = (p: string): ViewType => {
+    if (p === '/' || p === '') return 'home';
+    if (p.startsWith('/patients')) return 'patients';
+    if (p.startsWith('/patient/')) return 'patient-detail';
+    if (p.startsWith('/consultation/prep')) return 'consultation-prep';
+    if (p.startsWith('/consultation/record')) return 'active-listening';
+    if (p.startsWith('/consultation/processing')) return 'backend-processing';
+    if (p.startsWith('/consultation/review')) return 'review-dashboard';
+    if (p.startsWith('/consultation/success')) return 'success-transition';
+    return 'home';
+  };
+
+  const currentView = getViewFromPath(location.pathname);
+
   const handleLogin = (name: string) => {
     setDoctorName(name);
-    setIsAuthenticated(true);
-    setCurrentView('home');
   };
 
   const handleSelectPatient = (patientId: string) => {
     setSelectedPatientId(patientId);
     setCurrentPatientName(patientNames[patientId] || 'Patient inconnu');
-    setCurrentView('patient-detail');
+    navigate(`/patient/${patientId}`);
   };
 
   const handleStartConsultation = () => {
-    setCurrentView('consultation-prep');
+    navigate('/consultation/prep');
   };
 
   const handleStartRecording = () => {
-    setCurrentView('active-listening');
+    navigate('/consultation/record');
   };
 
-  const handleStopRecording = () => {
-    setCurrentView('backend-processing');
-    setTimeout(() => {
-      setCurrentView('review-dashboard');
-    }, 3000);
+  const handleStopRecording = async (audioBlob: Blob) => {
+    navigate('/consultation/processing');
+    try {
+      const file = new File([audioBlob], `consult-${Date.now()}.${RECORDING_EXT}`, { type: audioBlob.type || RECORDING_MIME });
+      const upload = await api.processConsultation(file);
+      const returnedJobId = upload.job_id || upload.jobId || upload.job || upload.id;
+      setJobId(returnedJobId || null);
+      if (!returnedJobId) throw new Error('No job_id returned from server');
+
+      // Poll status
+      let statusRes: any = { status: 'processing' };
+      while (statusRes.status === 'processing') {
+        await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
+        statusRes = await api.getStatus(returnedJobId);
+      }
+
+      if (statusRes.status === 'completed') {
+        const result = await api.getResult(returnedJobId);
+        setJobResult(result);
+        navigate(`/consultation/review/${returnedJobId}`);
+      } else {
+        alert('Processing failed: ' + (statusRes.error || JSON.stringify(statusRes)));
+        navigate('/consultation/record');
+      }
+    } catch (err: any) {
+      console.error(err);
+      alert('Error uploading or processing audio: ' + (err?.message || err));
+      navigate('/consultation/record');
+    }
   };
 
   const handleValidate = () => {
-    setCurrentView('success-transition');
+    navigate('/consultation/success');
   };
 
   const handleReturnToPatients = () => {
-    setCurrentView('patients');
     setSelectedPatientId(null);
     setCurrentPatientName('');
+    navigate('/patients');
   };
 
   const handleStartFromHome = (patientName: string) => {
     setCurrentPatientName(patientName);
-    setCurrentView('active-listening');
+    navigate('/consultation/record');
   };
 
-  if (!isAuthenticated) {
-    return <Login onLogin={handleLogin} isDark={isDark} onToggleTheme={toggleTheme} />;
+  // Wrapper to render PatientDetail using route param
+  function PatientDetailWrapper() {
+    const { id } = useParams();
+    useEffect(() => {
+      if (id) {
+        setSelectedPatientId(id);
+        setCurrentPatientName(patientNames[id] || 'Patient inconnu');
+      }
+    }, [id]);
+
+    if (!id) return <Navigate to="/patients" replace />;
+    return (
+      <PatientDetail
+        patientId={id}
+        onBack={handleReturnToPatients}
+        onStartConsultation={handleStartConsultation}
+      />
+    );
   }
 
   return (
@@ -114,7 +179,7 @@ export default function App() {
           if (view === 'patients') {
             handleReturnToPatients();
           } else if (view === 'home') {
-            setCurrentView('home');
+            navigate('/');
             setSelectedPatientId(null);
             setCurrentPatientName('');
           }
@@ -125,48 +190,30 @@ export default function App() {
       />
 
       <div className="flex-1 overflow-hidden">
-        {currentView === 'home' && (
-          <HomeDashboard onStartRecording={handleStartFromHome} />
-        )}
+        <Routes>
+          <Route path="/login" element={<Login onLogin={handleLogin} isDark={isDark} onToggleTheme={toggleTheme} />} />
 
-        {currentView === 'patients' && (
-          <PatientsList onSelectPatient={handleSelectPatient} />
-        )}
+          <Route element={<RequireAuth />}>
+            <Route index path="/" element={<HomeDashboard onStartRecording={handleStartFromHome} />} />
+            <Route path="/patients" element={<PatientsList onSelectPatient={handleSelectPatient} />} />
+            <Route path="/patient/:id" element={<PatientDetailWrapper />} />
+            <Route path="/consultation/prep" element={<ConsultationPrep patientName={currentPatientName} onStart={handleStartRecording} />} />
+            <Route path="/consultation/record" element={<ActiveListening patientName={currentPatientName} onStop={handleStopRecording} />} />
+            <Route path="/consultation/processing" element={<BackendProcessing />} />
+            <Route path="/consultation/review/:jobId" element={
+              <ReviewDashboard
+                patientName={currentPatientName}
+                onValidate={handleValidate}
+                initialReport={jobResult?.compte_rendu ? jobResult : undefined}
+                initialPrescription={jobResult?.ordonnance}
+                initialJobId={jobId || undefined}
+              />
+            } />
+            <Route path="/consultation/success" element={<SuccessTransition onReturnToPatients={handleReturnToPatients} />} />
+          </Route>
 
-        {currentView === 'patient-detail' && selectedPatientId && (
-          <PatientDetail
-            patientId={selectedPatientId}
-            onBack={handleReturnToPatients}
-            onStartConsultation={handleStartConsultation}
-          />
-        )}
-
-        {currentView === 'consultation-prep' && (
-          <ConsultationPrep
-            patientName={currentPatientName}
-            onStart={handleStartRecording}
-          />
-        )}
-
-        {currentView === 'active-listening' && (
-          <ActiveListening
-            patientName={currentPatientName}
-            onStop={handleStopRecording}
-          />
-        )}
-
-        {currentView === 'backend-processing' && <BackendProcessing />}
-
-        {currentView === 'review-dashboard' && (
-          <ReviewDashboard
-            patientName={currentPatientName}
-            onValidate={handleValidate}
-          />
-        )}
-
-        {currentView === 'success-transition' && (
-          <SuccessTransition onReturnToPatients={handleReturnToPatients} />
-        )}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </div>
     </div>
   );

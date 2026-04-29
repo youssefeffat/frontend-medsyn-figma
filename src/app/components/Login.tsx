@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { Lock, User, Sun, Moon } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 // import TopGraphic from '@/assets/top-right-graphic.svg';
 // import Stetoscope from '@/assets/stetoscope.png';
 
@@ -13,10 +15,29 @@ export function Login({ onLogin, isDark, onToggleTheme }: LoginProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('Docteur Youssef Effat');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const auth = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const next = params.get('next') ? decodeURIComponent(params.get('next')!) : '/';
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onLogin(name);
+    setError(null);
+    setLoading(true);
+    try {
+      await auth.login(email, password);
+      // prefer the returned user email if available
+      const user = localStorage.getItem('user_email') || name;
+      onLogin(user);
+      navigate(next || '/');
+    } catch (err: any) {
+      setError(err?.message || 'Erreur de connexion');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -98,11 +119,14 @@ export function Login({ onLogin, isDark, onToggleTheme }: LoginProps) {
 
             <button
               type="submit"
+              disabled={loading}
               className="w-full py-3 text-white font-medium rounded transition-colors hover:opacity-90"
                   style={{ backgroundColor: 'var(--brand)', borderRadius: '4px' }}
             >
-              Se connecter en toute sécurité
+              {loading ? 'Connexion…' : 'Se connecter en toute sécurité'}
             </button>
+
+            {error && <div className="text-sm text-red-600 mt-2">{error}</div>}
 
             <div className="text-xs text-center text-gray-500 mt-4">
               Conforme à l'Hébergement de Données de Santé (HDS)

@@ -1,0 +1,151 @@
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+const AUTH_REFRESH_PATH = import.meta.env.VITE_AUTH_REFRESH_PATH || '/api/auth/refresh';
+
+async function refreshAccessToken(): Promise<boolean> {
+  const refreshToken = localStorage.getItem('refresh_token');
+  if (!refreshToken) return false;
+  try {
+    const res = await fetch(`${API_BASE}${AUTH_REFRESH_PATH}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (data.access_token) {
+      try {
+        localStorage.setItem('access_token', data.access_token);
+        if (data.refresh_token) localStorage.setItem('refresh_token', data.refresh_token);
+      } catch (e) {}
+      return true;
+    }
+    return false;
+  } catch (err) {
+    console.error('refreshAccessToken error', err);
+    return false;
+  }
+}
+
+async function fetchWithAuth(path: string, options: RequestInit = {}, allowRefresh = true) {
+  const headers = new Headers(options.headers as HeadersInit || {});
+  const token = localStorage.getItem('access_token');
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
+  let res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+
+  if (res.status === 401 && allowRefresh) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) {
+      const newToken = localStorage.getItem('access_token');
+      if (newToken) headers.set('Authorization', `Bearer ${newToken}`);
+      res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      return res;
+    }
+    // refresh failed -> clear tokens
+    try { localStorage.removeItem('access_token'); localStorage.removeItem('refresh_token'); } catch (e) {}
+  }
+
+  return res;
+}
+
+export async function login(email: string, password: string) {
+  const res = await fetch(`${API_BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Login failed: ${res.status}`);
+  }
+
+  const data = await res.json();
+  // store tokens
+  try {
+    localStorage.setItem('access_token', data.access_token);
+    if (data.refresh_token) localStorage.setItem('refresh_token', data.refresh_token);
+    if (data.user_id) localStorage.setItem('user_id', data.user_id);
+    if (data.email) localStorage.setItem('user_email', data.email);
+  } catch (e) {
+    // ignore storage errors
+  }
+
+  return data;
+}
+
+export async function logout() {
+  try {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('user_id');
+    localStorage.removeItem('user_email');
+  } catch (e) {
+    // ignore
+  }
+}
+
+export async function processConsultation(file: File) {
+  const fd = new FormData();
+  fd.append('file', file);
+
+  const res = await fetchWithAuth('/api/process-consultation', {
+    method: 'POST',
+    body: fd,
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Upload failed: ${res.status}`);
+  }
+
+  return res.json();
+}
+
+export async function getStatus(jobId: string) {
+  const res = await fetchWithAuth(`/api/status/${jobId}`);
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Status check failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function getResult(jobId: string) {
+  const res = await fetchWithAuth(`/api/result/${jobId}`);
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Get result failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function generateDocument(jobId: string, documentType: 'compte_rendu' | 'ordonnance') {
+  const res = await fetchWithAuth('/api/documents/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ job_id: jobId, document_type: documentType }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Generate document failed: ${res.status}`);
+  }
+
+  const blob = await res.blob();
+  const disposition = res.headers.get('Content-Disposition') || '';
+  let filename = 'document.docx';
+  const match = /filename="?([^";]+)"?/.exec(disposition);
+  if (match) filename = match[1];
+
+  return { blob, filename };
+}
+
+export default {
+  login,
+  logout,
+  processConsultation,
+  getStatus,
+  getResult,
+  generateDocument,
+};

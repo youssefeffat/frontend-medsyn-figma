@@ -1,9 +1,13 @@
 import { Mic } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+
+// Configurable recording settings via Vite env variables
+const RECORDING_MIME = import.meta.env.VITE_RECORDING_MIME_TYPE || 'audio/webm';
+const RECORDING_EXT = import.meta.env.VITE_RECORDING_EXT || 'webm';
 
 interface ActiveListeningProps {
   patientName: string;
-  onStop: () => void;
+  onStop: (audioBlob: Blob) => void;
 }
 
 export function ActiveListening({ patientName, onStop }: ActiveListeningProps) {
@@ -22,6 +26,9 @@ export function ActiveListening({ patientName, onStop }: ActiveListeningProps) {
     { delay: 0.7, duration: 1.15 },
     { delay: 0.8, duration: 0.9 },
   ];
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<BlobPart[]>([]);
 
   useEffect(() => {
     if (!isRecording) {
@@ -52,15 +59,39 @@ export function ActiveListening({ patientName, onStop }: ActiveListeningProps) {
     return () => clearInterval(typingInterval);
   }, [isRecording, liveReportTemplate.length]);
 
-  const handleMainButton = () => {
+  const handleMainButton = async () => {
     if (!isRecording) {
+      // start recording
       setElapsedTime(0);
       setVisibleCharacters(0);
-      setIsRecording(true);
+      chunksRef.current = [];
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const options: MediaRecorderOptions = { mimeType: RECORDING_MIME } as any;
+        const mr = new MediaRecorder(stream, options);
+        mr.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
+        };
+        mr.onstop = () => {
+          const blob = new Blob(chunksRef.current.slice(), { type: RECORDING_MIME });
+          onStop(blob);
+          // stop all tracks
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorderRef.current = mr;
+        mr.start();
+        setIsRecording(true);
+      } catch (err) {
+        // permission denied or no microphone
+        // fallback: just call onStop with empty blob
+        console.error('Microphone access error', err);
+      }
       return;
     }
 
-    onStop();
+    // stop recording
+    setIsRecording(false);
+    mediaRecorderRef.current?.stop();
   };
 
   const formatTime = (seconds: number) => {
