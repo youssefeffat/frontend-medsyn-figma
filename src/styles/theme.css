@@ -25,8 +25,8 @@
   --input-background: #f3f3f5;
   --switch-background: #cbced4;
   --on-brand: #ffffff;
-  --success-bg: #D1FAE5;
-  --success-foreground: #2D8B57;
+  --success-bg: #EAF1FF;
+  --success-foreground: #1d2e6b;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --ring: oklch(0.708 0 0);
@@ -83,8 +83,8 @@
   --sidebar-border: oklch(0.269 0 0);
   --sidebar-ring: oklch(0.439 0 0);
   --on-brand: var(--brand-foreground);
-  --success-bg: #D1FAE5;
-  --success-foreground: #2D8B57;
+  --success-bg: #EAF1FF;
+  --success-foreground: #1d2e6b;
 }
 
 /* Decorative bubble for Login (day mode) */

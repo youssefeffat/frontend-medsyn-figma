@@ -10,6 +10,7 @@ import { ActiveListening } from './components/ActiveListening';
 import { BackendProcessing } from './components/BackendProcessing';
 import { ReviewDashboard } from './components/ReviewDashboard';
 import { SuccessTransition } from './components/SuccessTransition';
+import { SyncErrorPage } from './components/SyncErrorPage';
 import { useAuth } from '../context/AuthContext';
 import * as api from '../lib/api';
 import RequireAuth from './RequireAuth';
@@ -169,25 +170,31 @@ export default function App() {
     );
   }
 
+  const { logout, userFullName } = useAuth();
+
   return (
     <div className="h-screen flex">
-      <Sidebar
-        isCollapsed={isSidebarCollapsed}
-        onToggle={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-        currentView={currentView}
-        onNavigate={(view) => {
-          if (view === 'patients') {
-            handleReturnToPatients();
-          } else if (view === 'home') {
-            navigate('/');
-            setSelectedPatientId(null);
-            setCurrentPatientName('');
-          }
-        }}
-        doctorName={doctorName}
-        isDark={isDark}
-        onThemeToggle={toggleTheme}
-      />
+      {isAuthenticated && (
+          <Sidebar
+          isCollapsed={isSidebarCollapsed}
+          onToggle={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+          currentView={currentView}
+          onNavigate={(view) => {
+            if (view === 'patients') {
+              handleReturnToPatients();
+            } else if (view === 'home') {
+              navigate('/');
+              setSelectedPatientId(null);
+              setCurrentPatientName('');
+            }
+          }}
+          doctorName={userFullName || doctorName}
+          onLogout={() => {
+            logout();
+            navigate('/login');
+          }}
+        />
+      )}
 
       <div className="flex-1 overflow-hidden">
         <Routes>
@@ -209,6 +216,7 @@ export default function App() {
                 initialJobId={jobId || undefined}
               />
             } />
+            <Route path="/consultation/sync-error/:jobId" element={<SyncErrorPage />} />
             <Route path="/consultation/success" element={<SuccessTransition onReturnToPatients={handleReturnToPatients} />} />
           </Route>
 

@@ -56,7 +56,7 @@ export function PatientDetail({ patientId, onBack, onStartConsultation }: Patien
     <div className="h-full flex flex-col" style={{ backgroundColor: '#F5F7FA' }}>
       <div className="bg-white border-b border-gray-200 px-8 py-6">
         <button
-          onClick={onBack}
+          onClick={handleBack}
           className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 mb-4"
         >
           <ArrowLeft size={16} />
@@ -87,14 +87,6 @@ export function PatientDetail({ patientId, onBack, onStartConsultation }: Patien
               </div>
             </div>
           </div>
-
-          <button
-            onClick={onStartConsultation}
-            className="px-6 py-2.5 text-white font-medium rounded transition-colors hover:opacity-90"
-            style={{ backgroundColor: '#2D8B57', borderRadius: '4px' }}
-          >
-            Nouvelle consultation
-          </button>
         </div>
       </div>
 
@@ -104,7 +96,7 @@ export function PatientDetail({ patientId, onBack, onStartConsultation }: Patien
             onClick={() => setActiveTab('consultations')}
             className={`py-3 px-1 border-b-2 transition-colors font-medium text-sm ${
               activeTab === 'consultations'
-                ? 'border-emerald-600 text-emerald-600'
+                ? 'border-[#1d2e6b] text-[#1d2e6b]'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
             }`}
           >
@@ -114,7 +106,7 @@ export function PatientDetail({ patientId, onBack, onStartConsultation }: Patien
             onClick={() => setActiveTab('documents')}
             className={`py-3 px-1 border-b-2 transition-colors font-medium text-sm ${
               activeTab === 'documents'
-                ? 'border-emerald-600 text-emerald-600'
+                ? 'border-[#1d2e6b] text-[#1d2e6b]'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
             }`}
           >
@@ -154,8 +146,8 @@ export function PatientDetail({ patientId, onBack, onStartConsultation }: Patien
                         className="px-2.5 py-1 rounded text-xs font-medium"
                         style={{
                           borderRadius: '4px',
-                          backgroundColor: '#D1FAE5',
-                          color: '#065F46'
+                          backgroundColor: '#EAF1FF',
+                          color: '#1d2e6b'
                         }}
                       >
                         Terminée

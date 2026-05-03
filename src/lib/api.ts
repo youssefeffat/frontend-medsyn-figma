@@ -54,10 +54,34 @@ export async function login(email: string, password: string) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
   });
-
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text || `Login failed: ${res.status}`);
+    // Clear and predictable handling for 401 (invalid credentials)
+    if (res.status === 401) {
+      try {
+        const json = await res.json();
+        const serverMsg = json && typeof json === 'object' ? (json.message || json.error || json.detail) : null;
+        throw new Error(serverMsg || 'Identifiants incorrects. Vérifiez votre e-mail et mot de passe.');
+      } catch (e) {
+        // If parsing fails, still return a friendly message
+        throw new Error('Identifiants incorrects. Vérifiez votre e-mail et mot de passe.');
+      }
+    }
+
+    // For other statuses, prefer any structured server message, then text, then a generic error
+    try {
+      const json = await res.json();
+      const msg = json && typeof json === 'object' ? (json.message || json.error || json.detail) : null;
+      if (msg) throw new Error(msg);
+    } catch (e) {
+      // ignore JSON parse errors and continue to text
+    }
+
+    try {
+      const text = await res.text();
+      throw new Error(text || `Erreur de connexion (${res.status})`);
+    } catch (e) {
+      throw new Error(`Erreur de connexion (${res.status})`);
+    }
   }
 
   const data = await res.json();
@@ -111,12 +135,38 @@ export async function getStatus(jobId: string) {
   return res.json();
 }
 
+const API_SYNC_DPI_PATH = import.meta.env.VITE_API_SYNC_DPI_PATH || '/api/dpi/sync';
+
 export async function getResult(jobId: string) {
   const res = await fetchWithAuth(`/api/result/${jobId}`);
   if (!res.ok) {
     const text = await res.text();
     throw new Error(text || `Get result failed: ${res.status}`);
   }
+  return res.json();
+}
+
+export async function getProfile() {
+  const res = await fetchWithAuth('/api/auth/me');
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Get profile failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function syncDpi(jobId: string) {
+  const res = await fetchWithAuth(API_SYNC_DPI_PATH, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ job_id: jobId }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `DPI synchronization failed: ${res.status}`);
+  }
+
   return res.json();
 }
 
@@ -147,5 +197,7 @@ export default {
   processConsultation,
   getStatus,
   getResult,
+  syncDpi,
   generateDocument,
+  getProfile,
 };

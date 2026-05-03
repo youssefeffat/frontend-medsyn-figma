@@ -40,7 +40,7 @@ export function PatientsList({ onSelectPatient }: PatientsListProps) {
             placeholder="Rechercher un patient par nom..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#1d2e6b]"
             style={{ borderRadius: '4px', backgroundColor: '#F5F7FA' }}
           />
         </div>
@@ -68,19 +68,23 @@ export function PatientsList({ onSelectPatient }: PatientsListProps) {
                   {patient.name}
                 </div>
                 <div className="col-span-3 text-sm text-gray-600">
-                  {new Date(patient.lastConsultation).toLocaleDateString('fr-FR', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric'
-                  })}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span>
+                      {new Date(patient.lastConsultation).toLocaleDateString('fr-FR', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                      })}
+                    </span>
+                  </div>
                 </div>
                 <div className="col-span-3">
                   <span
                     className="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium"
                     style={{
                       borderRadius: '4px',
-                      backgroundColor: patient.syncStatus === 'synced' ? '#D1FAE5' : '#F3F4F6',
-                      color: patient.syncStatus === 'synced' ? '#065F46' : '#6B7280'
+                      backgroundColor: patient.syncStatus === 'synced' ? '#EAF1FF' : '#F3F4F6',
+                      color: patient.syncStatus === 'synced' ? '#1d2e6b' : '#6B7280'
                     }}
                   >
                     {patient.syncStatus === 'synced' ? 'Synchronisé au DPI' : 'En attente'}

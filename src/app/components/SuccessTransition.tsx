@@ -9,8 +9,8 @@ export function SuccessTransition({ onReturnToPatients }: SuccessTransitionProps
     <div className="h-full flex items-center justify-center" style={{ backgroundColor: 'var(--color-accent)' }}>
       <div className="max-w-lg w-full px-8">
         <div className="bg-white rounded p-12 text-center" style={{ borderRadius: '4px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-          <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ backgroundColor: 'var(--color-success-bg)' }}>
-            <CheckCircle2 size={48} style={{ color: 'var(--color-success-foreground)' }} />
+          <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ backgroundColor: '#EAF1FF' }}>
+            <CheckCircle2 size={48} style={{ color: '#065F46' }} />
           </div>
 
           <h2 className="text-2xl font-medium mb-3" style={{ color: 'var(--brand-foreground)' }}>
