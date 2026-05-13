@@ -1,5 +1,6 @@
 import { CheckCircle2, FileText, Pill, Send, RefreshCcw, Download, Loader2 } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
+import JSZip from 'jszip';
 import { useParams } from 'react-router-dom';
 import * as api from '../../lib/api';
 
@@ -447,20 +448,33 @@ export function ReviewDashboard({ patientName, onValidate, initialReport, initia
       if (downloadSelected) {
         if (!initialJobId) throw new Error('Aucun identifiant de consultation disponible pour le téléchargement.');
         const types: Array<'compte_rendu' | 'ordonnance'> = ['compte_rendu', 'ordonnance'];
-        for (const t of types) {
-          try {
-            const { blob, filename } = await api.generateDocument(initialJobId, t);
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename || (t === 'compte_rendu' ? 'compte_rendu.docx' : 'ordonnance.docx');
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            window.URL.revokeObjectURL(url);
-          } catch (e) {
-            console.error('Failed to download', t, e);
+        try {
+          // fetch both documents
+          const results = await Promise.all(types.map((t) => api.generateDocument(initialJobId!, t)));
+
+          // create a zip containing both files to avoid browser blocking of multiple downloads
+          const zip = new JSZip();
+          for (const r of results) {
+            try {
+              const filename = r.filename || 'document.docx';
+              const ab = await r.blob.arrayBuffer();
+              zip.file(filename, ab);
+            } catch (e) {
+              console.error('Failed adding file to zip', e);
+            }
           }
+
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          const url = window.URL.createObjectURL(zipBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = initialJobId ? `documents_${initialJobId}.zip` : 'documents.zip';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.URL.revokeObjectURL(url);
+        } catch (e) {
+          console.error('Failed to create/download zip', e);
         }
       }
 
@@ -530,7 +544,7 @@ export function ReviewDashboard({ patientName, onValidate, initialReport, initia
               }`}
             >
               <Download size={16} className={downloadSelected ? 'text-white' : ''} />
-              Télécharger en .docx
+              Télécharger
             </button>
             <button
               type="button"

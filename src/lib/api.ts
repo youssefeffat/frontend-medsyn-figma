@@ -234,17 +234,20 @@ export async function syncDpi(jobId: string) {
 
 export async function generateDocument(jobId: string, documentType: 'compte_rendu' | 'ordonnance') {
   if (isDemoMode()) {
-    // Try to fetch a static file from /docs/<name>. If not present, fallback to a generated demo blob.
-    const staticName = documentType === 'compte_rendu' ? 'compte_rendu.docx' : 'ordonnance.docx';
-    const staticPath = `/docs/${staticName}`;
-    try {
-      const res = await fetch(staticPath);
-      if (res.ok) {
-        const blob = await res.blob();
-        return { blob, filename: staticName } as any;
+    // Try to fetch a static file from /docs/<name> with preferred extensions (.pdf then .docx).
+    const baseName = documentType === 'compte_rendu' ? 'compte_rendu' : 'ordonnance';
+    const tryExts = ['pdf', 'docx'];
+    for (const ext of tryExts) {
+      const staticPath = `/docs/${baseName}.${ext}`;
+      try {
+        const res = await fetch(staticPath);
+        if (res.ok) {
+          const blob = await res.blob();
+          return { blob, filename: `${baseName}.${ext}` } as any;
+        }
+      } catch (e) {
+        // ignore and try next
       }
-    } catch (e) {
-      // ignore and fallback
     }
 
     const content = `Demo ${documentType} for ${jobId}`;
