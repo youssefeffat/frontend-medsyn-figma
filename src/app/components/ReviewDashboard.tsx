@@ -259,13 +259,20 @@ const buildDocsFromReport = (report: any, prescription: string | undefined, pati
     }
 
     if (doc.name === 'Ordonnance') {
-      const text = prescription || report?.ordonnance;
+      const ord = report?.ordonnance;
+      const medicaments =
+        prescription || (typeof ord === 'string' ? ord : (ord?.medicaments || ord?.['Médicaments'] || ord?.medicaments_text || ''));
+      const examens = typeof ord === 'object' ? (ord?.examens_complementaires || ord?.examens || ord?.['Examens complémentaires'] || '') : '';
+      const recommandations = typeof ord === 'object' ? (ord?.recommandations || ord?.recommandation || ord?.['Recommandations'] || '') : '';
+
       return {
         ...doc,
-        sections: doc.sections.map((section, index) => ({
-          ...section,
-          lines: [{ id: uid(), text: index === 0 ? text || section.lines[0].text : section.lines[0].text, deleted: false }],
-        })),
+        sections: doc.sections.map((section, index) => {
+          if (index === 0) return { ...section, lines: [{ id: uid(), text: medicaments || section.lines[0].text, deleted: false }] };
+          if (index === 1) return { ...section, lines: [{ id: uid(), text: examens || section.lines[0].text, deleted: false }] };
+          if (index === 2) return { ...section, lines: [{ id: uid(), text: recommandations || section.lines[0].text, deleted: false }] };
+          return section;
+        }),
       };
     }
 

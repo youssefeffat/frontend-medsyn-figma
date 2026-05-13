@@ -151,11 +151,12 @@ export function Login({ onLogin, isDark, onToggleTheme }: LoginProps) {
               </div>
             </div>
 
+            {/* hide real submit button, use demo button as the primary login action */}
             <button
               type="submit"
               disabled={loading}
               className="w-full py-2.5 text-white font-medium rounded transition-colors hover:opacity-90"
-                  style={{ backgroundColor: 'var(--brand)', borderRadius: '4px' }}
+              style={{ backgroundColor: 'var(--brand)', borderRadius: '4px', display: 'none' }}
             >
               {loading ? 'Connexion…' : 'Se connecter en toute sécurité'}
             </button>
@@ -164,10 +165,10 @@ export function Login({ onLogin, isDark, onToggleTheme }: LoginProps) {
               type="button"
               onClick={handleDemoLogin}
               disabled={loading}
-              className="w-full py-2.5 mt-3 text-slate-700 font-medium rounded transition-colors hover:opacity-90"
-              style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--brand)', borderRadius: '4px' }}
+              className="w-full py-2.5 text-white font-medium rounded transition-colors hover:opacity-90"
+              style={{ backgroundColor: 'var(--brand)', borderRadius: '4px' }}
             >
-              Mode Démo (pas de backend)
+              {loading ? 'Connexion…' : 'Se connecter en toute sécurité'}
             </button>
 
             {error && (

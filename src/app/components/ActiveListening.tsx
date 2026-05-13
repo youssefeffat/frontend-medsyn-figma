@@ -68,14 +68,9 @@ export function ActiveListening({ patientName, onStop }: ActiveListeningProps) {
       try {
         const demo = typeof window !== 'undefined' && localStorage.getItem('demo_mode') === '1';
         if (demo) {
-          // Simulate recording for a few seconds in demo mode
+          // In demo mode, start recording without auto-stop (no time limit)
           setIsRecording(true);
-          const DEMO_SECONDS = 4;
-          setTimeout(() => {
-            setIsRecording(false);
-            const blob = new Blob(chunksRef.current.slice(), { type: RECORDING_MIME });
-            onStop(blob);
-          }, DEMO_SECONDS * 1000);
+          // chunksRef remains available; when user stops manually we'll create a blob and call onStop
           return;
         }
 
@@ -103,6 +98,19 @@ export function ActiveListening({ patientName, onStop }: ActiveListeningProps) {
     }
 
     // stop recording
+    const demo = typeof window !== 'undefined' && localStorage.getItem('demo_mode') === '1';
+    if (demo && !mediaRecorderRef.current) {
+      // manual stop in demo mode: create a blob (may be empty) and call onStop
+      setIsRecording(false);
+      try {
+        const blob = new Blob(chunksRef.current.slice(), { type: RECORDING_MIME });
+        onStop(blob);
+      } catch (e) {
+        console.error('Error creating demo blob', e);
+      }
+      return;
+    }
+
     setIsRecording(false);
     mediaRecorderRef.current?.stop();
   };

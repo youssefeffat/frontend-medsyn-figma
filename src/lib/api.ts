@@ -174,17 +174,20 @@ const API_SYNC_DPI_PATH = import.meta.env.VITE_API_SYNC_DPI_PATH || '/api/dpi/sy
 
 export async function getResult(jobId: string) {
   if (isDemoMode()) {
-    // return demo structured result used by the review dashboard
     return {
       compte_rendu: {
-        Motif: 'Suivi douleur chronique',
-        Anamnèse: 'Patient rapporte céphalées intermittentes depuis 72h.',
-        Examen_clinique: 'Examen neuro sans anomalie retrouvée.',
-        Diagnostic: 'Céphalée de tension probable',
-        Traitement: ['Paracétamol 500mg si douleur', 'Repos et hydratation'],
-        Résumé: 'Amélioration attendue sous traitement simple',
+        Motif: 'Mal de gorge et toux.',
+        Anamnèse: 'Depuis hier.',
+        Examen_clinique: 'Non effectué / Non mentionné.',
+        Diagnostic: 'Petite irritation.',
+        Traitement: ['Sirop Hélicidine (3 fois par jour).'],
+        Résumé: "Mal de gorge et toux depuis hier. Diagnostic : petite irritation. Prescription d'Hélicidine et de repos vocal.",
       },
-      ordonnance: 'Paracétamol 500 mg, 1 comprimé si douleur, max 3/j',
+      ordonnance: {
+        medicaments: 'Sirop Hélicidine, 3 fois par jour.',
+        examens_complementaires: 'Aucun.',
+        recommandations: 'Reposer la voix.',
+      },
       lettre_adressage: "Pas d'alerte particulière",
     } as any;
   }
