@@ -260,10 +260,42 @@ const buildDocsFromReport = (report: any, prescription: string | undefined, pati
 
     if (doc.name === 'Ordonnance') {
       const ord = report?.ordonnance;
-      const medicaments =
-        prescription || (typeof ord === 'string' ? ord : (ord?.medicaments || ord?.['Médicaments'] || ord?.medicaments_text || ''));
-      const examens = typeof ord === 'object' ? (ord?.examens_complementaires || ord?.examens || ord?.['Examens complémentaires'] || '') : '';
-      const recommandations = typeof ord === 'object' ? (ord?.recommandations || ord?.recommandation || ord?.['Recommandations'] || '') : '';
+      const source = prescription !== undefined && prescription !== null ? prescription : ord;
+
+      const toText = (v: any) => {
+        if (v == null) return '';
+        if (typeof v === 'string') return v;
+        if (Array.isArray(v)) return v.join('\n');
+        if (typeof v === 'object') {
+          if (typeof v.text === 'string') return v.text;
+          if (typeof v.value === 'string') return v.value;
+          const parts: string[] = [];
+          for (const val of Object.values(v)) {
+            if (typeof val === 'string') parts.push(val);
+            else if (Array.isArray(val)) parts.push(val.join('\n'));
+            else if (val != null) parts.push(String(val));
+          }
+          return parts.join('\n') || JSON.stringify(v);
+        }
+        return String(v);
+      };
+
+      let medicamentsRaw: any = '';
+      let examensRaw: any = '';
+      let recommandationsRaw: any = '';
+
+      if (typeof source === 'string') {
+        medicamentsRaw = source;
+      } else if (source && typeof source === 'object') {
+        medicamentsRaw =
+          source.medicaments ?? source['Médicaments'] ?? source.medicaments_text ?? source['medicaments_text'] ?? source.medications ?? source.Medicaments ?? source.medicament ?? '';
+        examensRaw = source.examens_complementaires ?? source['Examens complémentaires'] ?? source.examens ?? source.examen ?? '';
+        recommandationsRaw = source.recommandations ?? source.recommandation ?? source['Recommandations'] ?? source.Recommendations ?? '';
+      }
+
+      const medicaments = toText(medicamentsRaw);
+      const examens = toText(examensRaw);
+      const recommandations = toText(recommandationsRaw);
 
       return {
         ...doc,
