@@ -241,10 +241,31 @@ export async function generateDocument(jobId: string, documentType: 'compte_rend
       const staticPath = `/docs/${baseName}.${ext}`;
       try {
         const res = await fetch(staticPath);
-        if (res.ok) {
-          const blob = await res.blob();
-          return { blob, filename: `${baseName}.${ext}` } as any;
+        if (!res.ok) continue;
+
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        // If the server returned HTML (SPA index.html), ignore and try next
+        if (ct.includes('text/html')) {
+          continue;
         }
+
+        const blob = await res.blob();
+        const ab = await blob.arrayBuffer();
+        const view = new Uint8Array(ab);
+
+        // Validate binary signature: PDF -> %PDF, DOCX (zip) -> PK
+        const isPdf = ext === 'pdf' && view.length >= 4 && view[0] === 0x25 && view[1] === 0x50 && view[2] === 0x44 && view[3] === 0x46;
+        const isDocx = ext === 'docx' && view.length >= 2 && view[0] === 0x50 && view[1] === 0x4b;
+
+        if ((ext === 'pdf' && !isPdf) || (ext === 'docx' && !isDocx)) {
+          // invalid binary for this extension, try next
+          continue;
+        }
+
+        // Recreate blob with correct MIME type to ensure proper download behavior
+        const mime = ext === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+        const finalBlob = new Blob([ab], { type: mime });
+        return { blob: finalBlob, filename: `${baseName}.${ext}` } as any;
       } catch (e) {
         // ignore and try next
       }
