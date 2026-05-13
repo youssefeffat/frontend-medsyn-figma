@@ -446,15 +446,22 @@ export function ReviewDashboard({ patientName, onValidate, initialReport, initia
 
       if (downloadSelected) {
         if (!initialJobId) throw new Error('Aucun identifiant de consultation disponible pour le téléchargement.');
-        const { blob, filename } = await api.generateDocument(initialJobId, 'compte_rendu');
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename || 'compte_rendu.docx';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.URL.revokeObjectURL(url);
+        const types: Array<'compte_rendu' | 'ordonnance'> = ['compte_rendu', 'ordonnance'];
+        for (const t of types) {
+          try {
+            const { blob, filename } = await api.generateDocument(initialJobId, t);
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename || (t === 'compte_rendu' ? 'compte_rendu.docx' : 'ordonnance.docx');
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+          } catch (e) {
+            console.error('Failed to download', t, e);
+          }
+        }
       }
 
       onValidate();

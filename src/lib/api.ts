@@ -234,9 +234,23 @@ export async function syncDpi(jobId: string) {
 
 export async function generateDocument(jobId: string, documentType: 'compte_rendu' | 'ordonnance') {
   if (isDemoMode()) {
+    // Try to fetch a static file from /docs/<name>. If not present, fallback to a generated demo blob.
+    const staticName = documentType === 'compte_rendu' ? 'compte_rendu.docx' : 'ordonnance.docx';
+    const staticPath = `/docs/${staticName}`;
+    try {
+      const res = await fetch(staticPath);
+      if (res.ok) {
+        const blob = await res.blob();
+        return { blob, filename: staticName } as any;
+      }
+    } catch (e) {
+      // ignore and fallback
+    }
+
     const content = `Demo ${documentType} for ${jobId}`;
     const blob = new Blob([content], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-    return { blob, filename: `compte_rendu_demo.docx` } as any;
+    const fallbackName = documentType === 'compte_rendu' ? 'compte_rendu_demo.docx' : 'ordonnance_demo.docx';
+    return { blob, filename: fallbackName } as any;
   }
 
   const res = await fetchWithAuth('/api/documents/generate', {
