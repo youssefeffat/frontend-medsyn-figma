@@ -57,6 +57,23 @@ export function Login({ onLogin, isDark, onToggleTheme }: LoginProps) {
     }
   };
 
+  const handleDemoLogin = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      // demoLogin is provided by AuthContext when demo mode is desired
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (auth as any).demoLogin?.();
+      const user = localStorage.getItem('user_fullname') || localStorage.getItem('user_email') || name;
+      onLogin(user);
+      navigate(next || '/');
+    } catch (err) {
+      setError('Impossible de démarrer la démo.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="login-page min-h-screen flex items-center justify-center py-8 px-4">
       <div className="decorative-bubble hidden md:block" aria-hidden />
@@ -141,6 +158,16 @@ export function Login({ onLogin, isDark, onToggleTheme }: LoginProps) {
                   style={{ backgroundColor: 'var(--brand)', borderRadius: '4px' }}
             >
               {loading ? 'Connexion…' : 'Se connecter en toute sécurité'}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={loading}
+              className="w-full py-2.5 mt-3 text-slate-700 font-medium rounded transition-colors hover:opacity-90"
+              style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--brand)', borderRadius: '4px' }}
+            >
+              Mode Démo (pas de backend)
             </button>
 
             {error && (

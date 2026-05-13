@@ -66,6 +66,19 @@ export function ActiveListening({ patientName, onStop }: ActiveListeningProps) {
       setVisibleCharacters(0);
       chunksRef.current = [];
       try {
+        const demo = typeof window !== 'undefined' && localStorage.getItem('demo_mode') === '1';
+        if (demo) {
+          // Simulate recording for a few seconds in demo mode
+          setIsRecording(true);
+          const DEMO_SECONDS = 4;
+          setTimeout(() => {
+            setIsRecording(false);
+            const blob = new Blob(chunksRef.current.slice(), { type: RECORDING_MIME });
+            onStop(blob);
+          }, DEMO_SECONDS * 1000);
+          return;
+        }
+
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const options: MediaRecorderOptions = { mimeType: RECORDING_MIME } as any;
         const mr = new MediaRecorder(stream, options);

@@ -11,6 +11,7 @@ interface AuthState {
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  demoLogin: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -150,6 +151,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const demoLogin = async () => {
+    try { localStorage.setItem('demo_mode', '1'); } catch {}
+    const data = {
+      access_token: 'demo-token',
+      refresh_token: 'demo-refresh',
+      user_id: 'demo-1',
+      email: 'demo@medsyn.local',
+      full_name: 'Dr Demo (DEMO)',
+    };
+    setAccessToken(data.access_token);
+    setUserEmail(data.email);
+    setUserFullName(data.full_name);
+    try {
+      localStorage.setItem('access_token', data.access_token);
+      localStorage.setItem('refresh_token', data.refresh_token);
+      localStorage.setItem('user_email', data.email);
+      localStorage.setItem('user_fullname', data.full_name);
+    } catch {}
+  };
+
   const logout = () => {
     api.logout();
     setAccessToken(null);
@@ -159,6 +180,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
+    try { localStorage.removeItem('demo_mode'); } catch {}
   };
 
   const value: AuthContextType = {
@@ -167,6 +189,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     userEmail,
     userFullName,
     login,
+    demoLogin,
     logout,
   };
 

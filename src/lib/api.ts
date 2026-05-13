@@ -1,6 +1,12 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 const AUTH_REFRESH_PATH = import.meta.env.VITE_AUTH_REFRESH_PATH || '/api/auth/refresh';
 
+// Demo mode simulation settings
+const DEMO_PROCESSING_MS = Number(import.meta.env.VITE_DEMO_PROCESSING_MS) || 3000;
+const isDemoMode = () => {
+  try { return localStorage.getItem('demo_mode') === '1'; } catch { return false; }
+};
+
 async function refreshAccessToken(): Promise<boolean> {
   const refreshToken = localStorage.getItem('refresh_token');
   if (!refreshToken) return false;
@@ -49,6 +55,17 @@ async function fetchWithAuth(path: string, options: RequestInit = {}, allowRefre
 }
 
 export async function login(email: string, password: string) {
+  // Demo shortcut
+  if (isDemoMode() || email === '__demo') {
+    const data = { access_token: 'demo-token', refresh_token: 'demo-refresh', user_id: 'demo-1', email: 'demo@medsyn.local' } as any;
+    try {
+      localStorage.setItem('access_token', data.access_token);
+      localStorage.setItem('refresh_token', data.refresh_token);
+      localStorage.setItem('user_email', data.email);
+    } catch {}
+    return data;
+  }
+
   const res = await fetch(`${API_BASE}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -110,6 +127,13 @@ export async function logout() {
 }
 
 export async function processConsultation(file: File) {
+  // Demo mode: simulate job creation
+  if (isDemoMode()) {
+    const jobId = `demo-${Date.now()}`;
+    try { localStorage.setItem(`demo_job_${jobId}`, String(Date.now())); } catch {}
+    return { job_id: jobId } as any;
+  }
+
   const fd = new FormData();
   fd.append('file', file);
 
@@ -127,6 +151,17 @@ export async function processConsultation(file: File) {
 }
 
 export async function getStatus(jobId: string) {
+  if (isDemoMode()) {
+    try {
+      const started = Number(localStorage.getItem(`demo_job_${jobId}`) || String(Date.now()));
+      const elapsed = Date.now() - started;
+      if (elapsed < DEMO_PROCESSING_MS) return { status: 'processing' } as any;
+      return { status: 'completed' } as any;
+    } catch (e) {
+      return { status: 'completed' } as any;
+    }
+  }
+
   const res = await fetchWithAuth(`/api/status/${jobId}`);
   if (!res.ok) {
     const text = await res.text();
@@ -138,6 +173,22 @@ export async function getStatus(jobId: string) {
 const API_SYNC_DPI_PATH = import.meta.env.VITE_API_SYNC_DPI_PATH || '/api/dpi/sync';
 
 export async function getResult(jobId: string) {
+  if (isDemoMode()) {
+    // return demo structured result used by the review dashboard
+    return {
+      compte_rendu: {
+        Motif: 'Suivi douleur chronique',
+        Anamnèse: 'Patient rapporte céphalées intermittentes depuis 72h.',
+        Examen_clinique: 'Examen neuro sans anomalie retrouvée.',
+        Diagnostic: 'Céphalée de tension probable',
+        Traitement: ['Paracétamol 500mg si douleur', 'Repos et hydratation'],
+        Résumé: 'Amélioration attendue sous traitement simple',
+      },
+      ordonnance: 'Paracétamol 500 mg, 1 comprimé si douleur, max 3/j',
+      lettre_adressage: "Pas d'alerte particulière",
+    } as any;
+  }
+
   const res = await fetchWithAuth(`/api/result/${jobId}`);
   if (!res.ok) {
     const text = await res.text();
@@ -147,6 +198,10 @@ export async function getResult(jobId: string) {
 }
 
 export async function getProfile() {
+  if (isDemoMode()) {
+    return { full_name: localStorage.getItem('user_fullname') || 'Dr Demo (DEMO)', email: localStorage.getItem('user_email') || 'demo@medsyn.local' } as any;
+  }
+
   const res = await fetchWithAuth('/api/auth/me');
   if (!res.ok) {
     const text = await res.text();
@@ -156,6 +211,10 @@ export async function getProfile() {
 }
 
 export async function syncDpi(jobId: string) {
+  if (isDemoMode()) {
+    return { status: 'ok' } as any;
+  }
+
   const res = await fetchWithAuth(API_SYNC_DPI_PATH, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -171,6 +230,12 @@ export async function syncDpi(jobId: string) {
 }
 
 export async function generateDocument(jobId: string, documentType: 'compte_rendu' | 'ordonnance') {
+  if (isDemoMode()) {
+    const content = `Demo ${documentType} for ${jobId}`;
+    const blob = new Blob([content], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    return { blob, filename: `compte_rendu_demo.docx` } as any;
+  }
+
   const res = await fetchWithAuth('/api/documents/generate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
